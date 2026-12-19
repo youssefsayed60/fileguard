@@ -1,3 +1,8 @@
+## 0.1.1
+
+- Improved `README.md` with a full overview, installation guide, usage examples, and security notes.
+- Added repository metadata to `pubspec.yaml`.
+
 ## 0.1.0
 
 - Initial core foundation release of `fileguard`:
