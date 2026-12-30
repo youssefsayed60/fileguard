@@ -141,7 +141,9 @@ final class MemoryFileInput extends FileInput {
     while (offset < end) {
       final chunkEnd =
           (offset + defaultChunkSize < end) ? offset + defaultChunkSize : end;
-      yield Uint8List.sublistView(bytes, offset, chunkEnd);
+      yield Uint8List.fromList(
+        Uint8List.sublistView(bytes, offset, chunkEnd),
+      );
       offset = chunkEnd;
     }
   }

@@ -1,6 +1,7 @@
 import '../rules/extension_rule.dart';
 import '../rules/file_size_rule.dart';
 import '../rules/mime_type_rule.dart';
+import '../rules/signature_rule.dart';
 import '../rules/validation_rule.dart';
 import '../utils/mime_utils.dart';
 import '../utils/path_utils.dart';
@@ -35,8 +36,8 @@ final class ValidationPolicy {
   /// Whether any [ValidationStatus.unsupported] finding causes
   /// [ValidationReport.isValid] to be `false`.
   ///
-  /// Defaults to `false` when at least one rule succeeds, though reports where
-  /// every rule is `unsupported` always evaluate as invalid (`isValid == false`).
+  /// Defaults to `true`, so a required check that cannot run invalidates the
+  /// report. Set to `false` only when a missing capability should be ignored.
   final bool failOnUnsupported;
 
   /// Whether [ValidationStatus.warning] findings cause
@@ -51,7 +52,9 @@ final class ValidationPolicy {
   ///
   /// If [rules] is omitted (`null`), default rules are created automatically
   /// for the constraints configured on this policy ([FileSizeRule],
-  /// [ExtensionRule], and [MimeTypeRule]).
+  /// [ExtensionRule], [MimeTypeRule], and [SignatureRule]).
+  ///
+  /// Throws [ArgumentError] if the resulting rule list is empty.
   ValidationPolicy({
     Set<String>? allowedExtensions,
     Set<String>? allowedMimeTypes,
@@ -59,7 +62,7 @@ final class ValidationPolicy {
     this.maxSizeBytes,
     List<ValidationRule>? rules,
     this.stopOnFirstFailure = false,
-    this.failOnUnsupported = false,
+    this.failOnUnsupported = true,
     this.failOnWarning = false,
     this.measureSizeFromStream = true,
   })  : allowedExtensions = _normalizeExtensions(allowedExtensions),
@@ -72,6 +75,11 @@ final class ValidationPolicy {
                 hasMimeConstraint: allowedMimeTypes != null,
               ),
         ) {
+    if (this.rules.isEmpty) {
+      throw ArgumentError(
+        'ValidationPolicy requires at least one rule or constraint.',
+      );
+    }
     if (minSizeBytes != null && minSizeBytes! < 0) {
       throw ArgumentError.value(
         minSizeBytes,
@@ -129,9 +137,10 @@ final class ValidationPolicy {
     required bool hasMimeConstraint,
   }) {
     return <ValidationRule>[
-      if (hasSizeConstraint) const FileSizeRule(),
+      if (hasSizeConstraint) FileSizeRule(),
       if (hasExtensionConstraint) const ExtensionRule(),
       if (hasMimeConstraint) const MimeTypeRule(),
+      if (hasExtensionConstraint || hasMimeConstraint) const SignatureRule(),
     ];
   }
 }

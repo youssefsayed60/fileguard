@@ -9,6 +9,9 @@ abstract final class FileGuardErrorCode {
   /// The file size is smaller than the configured minimum.
   static const String fileSizeBelowMinimum = 'FILE_SIZE_BELOW_MINIMUM';
 
+  /// The declared size does not match the size measured from the byte stream.
+  static const String fileSizeMismatch = 'FILE_SIZE_MISMATCH';
+
   /// The file extension is missing or not in the policy allowlist.
   static const String extensionNotAllowed = 'EXTENSION_NOT_ALLOWED';
 

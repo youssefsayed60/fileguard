@@ -50,6 +50,35 @@ final class ExtensionRule extends ValidationRule {
     }
 
     final sortedAllowed = effectiveAllowed.toList()..sort();
+    final dangerousInner =
+        PathUtils.dangerousInnerExtension(context.metadata.name);
+    if (dangerousInner != null) {
+      return ValidationFinding.failed(
+        ruleId: id,
+        code: FileGuardErrorCode.extensionNotAllowed,
+        message:
+            'File name contains a dangerous inner extension ".$dangerousInner".',
+        parameters: {
+          'actualExtension': context.metadata.extension,
+          'dangerousInnerExtension': dangerousInner,
+          'allowedExtensions': sortedAllowed,
+        },
+      );
+    }
+
+    if (PathUtils.hasUnexpectedMultipleExtensions(context.metadata.name)) {
+      return ValidationFinding.failed(
+        ruleId: id,
+        code: FileGuardErrorCode.extensionNotAllowed,
+        message: 'File name contains more than one extension.',
+        parameters: {
+          'actualExtension': context.metadata.extension,
+          'extensions': PathUtils.extractExtensions(context.metadata.name),
+          'allowedExtensions': sortedAllowed,
+        },
+      );
+    }
+
     final extension = context.metadata.extension;
 
     if (extension == null) {

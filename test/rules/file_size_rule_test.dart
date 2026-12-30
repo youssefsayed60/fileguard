@@ -7,7 +7,7 @@ void main() {
       final policy = ValidationPolicy(
         minSizeBytes: 5,
         maxSizeBytes: 10,
-        rules: const [FileSizeRule()],
+        rules: [FileSizeRule()],
       );
 
       final exactMin = await FileGuard.validate(
@@ -58,7 +58,7 @@ void main() {
     test('measures stream size when sizeBytes is omitted', () async {
       final policy = ValidationPolicy(
         maxSizeBytes: 4,
-        rules: const [FileSizeRule()],
+        rules: [FileSizeRule()],
       );
       final input = FileInput.fromStream(
         ([_, __]) => Stream<List<int>>.fromIterable([
@@ -77,7 +77,7 @@ void main() {
     test('reports unsupported when size metadata is unavailable', () async {
       final policy = ValidationPolicy(
         maxSizeBytes: 100,
-        rules: const [FileSizeRule()],
+        rules: [FileSizeRule()],
       );
       const input = FileInput.metadataOnly(name: 'unknown_size.bin');
 
@@ -93,7 +93,7 @@ void main() {
     test('supports rule-level minBytes/maxBytes overrides', () async {
       final policy = ValidationPolicy(
         maxSizeBytes: 1000,
-        rules: const [FileSizeRule(minBytes: 2, maxBytes: 4)],
+        rules: [FileSizeRule(minBytes: 2, maxBytes: 4)],
       );
 
       final report = await FileGuard.validate(

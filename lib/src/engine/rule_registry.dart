@@ -1,6 +1,7 @@
 import '../rules/extension_rule.dart';
 import '../rules/file_size_rule.dart';
 import '../rules/mime_type_rule.dart';
+import '../rules/signature_rule.dart';
 import '../rules/validation_rule.dart';
 
 /// Registry of named [ValidationRule] instances that can be looked up or
@@ -17,10 +18,11 @@ final class RuleRegistry {
 
   /// Creates a [RuleRegistry] pre-populated with FileGuard's built-in rules.
   factory RuleRegistry.withDefaults() {
-    return RuleRegistry(const [
+    return RuleRegistry([
       FileSizeRule(),
-      ExtensionRule(),
-      MimeTypeRule(),
+      const ExtensionRule(),
+      const MimeTypeRule(),
+      const SignatureRule(),
     ]);
   }
 

@@ -2,7 +2,7 @@ name: fileguard
 description: >-
   A modular file validation engine for Dart and Flutter — validate file types,
   sizes, and metadata through one extensible pipeline.
-version: 0.1.1
+version: 0.1.2
 
 homepage: https://github.com/youssefsayed60/fileguard
 repository: https://github.com/youssefsayed60/fileguard

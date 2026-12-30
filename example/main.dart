@@ -8,9 +8,10 @@ Future<void> main() async {
     minSizeBytes: 1,
     maxSizeBytes: 5 * 1024 * 1024, // 5 MiB
     rules: [
-      const FileSizeRule(),
+      FileSizeRule(),
       const ExtensionRule(),
       const MimeTypeRule(),
+      const SignatureRule(),
       CustomRule.predicate(
         id: 'no_spaces_in_filename',
         predicate: (ctx) => !(ctx.metadata.name?.contains(' ') ?? false),
@@ -22,7 +23,17 @@ Future<void> main() async {
 
   // 1. Valid input example.
   final validInput = FileInput.fromBytes(
-    List<int>.filled(1024, 1),
+    <int>[
+      0x89,
+      0x50,
+      0x4E,
+      0x47,
+      0x0D,
+      0x0A,
+      0x1A,
+      0x0A,
+      ...List<int>.filled(1016, 1),
+    ],
     name: 'profile_avatar.png',
     declaredMimeType: 'image/png',
   );

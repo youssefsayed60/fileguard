@@ -57,12 +57,12 @@ void main() {
       final withoutMeasure =
           await provider.extract(input, measureSizeIfMissing: false);
       expect(withoutMeasure.sizeBytes, isNull);
-      expect(readCount, 0);
+      expect(readCount, 1);
 
       final withMeasure =
           await provider.extract(input, measureSizeIfMissing: true);
       expect(withMeasure.sizeBytes, 5);
-      expect(readCount, 1);
+      expect(readCount, 3);
     });
 
     test('measures large stream size incrementally without buffering payload',
@@ -86,14 +86,26 @@ void main() {
       final report = await FileGuard.validate(
         input: largeStreamInput,
         policy: ValidationPolicy(
-          maxSizeBytes: expectedBytes - 1,
-          rules: const [FileSizeRule()],
+          maxSizeBytes: 1024,
+          rules: [FileSizeRule()],
         ),
       );
 
       expect(report.isValid, isFalse);
-      expect(report.metadata.sizeBytes, expectedBytes);
+      expect(report.metadata.sizeBytes, greaterThan(1024));
+      expect(report.metadata.sizeBytes, lessThan(expectedBytes));
       expect(report.findings.single.code, FileGuardErrorCode.fileSizeExceeded);
+    });
+
+    test('detects MIME type from file signatures', () async {
+      final png = await provider.extract(
+        FileInput.fromBytes(
+          const [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 1],
+          name: 'avatar.png',
+          declaredMimeType: 'image/png',
+        ),
+      );
+      expect(png.detectedMimeType, 'image/png');
     });
 
     test('throws MetadataReadException when stream fails', () async {

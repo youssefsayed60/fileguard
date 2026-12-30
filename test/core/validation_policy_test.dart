@@ -23,13 +23,17 @@ void main() {
         throwsUnsupportedError,
       );
       expect(
-        () => policy.rules.add(const FileSizeRule()),
+        () => policy.rules.add(FileSizeRule()),
         throwsUnsupportedError,
       );
       expect(
         policy.rules.map((r) => r.id).toList(),
-        ['file_size', 'extension', 'mime_type'],
+        ['file_size', 'extension', 'mime_type', 'signature'],
       );
+    });
+
+    test('rejects an empty policy with no rules or constraints', () {
+      expect(ValidationPolicy.new, throwsArgumentError);
     });
 
     test('validates size bounds in constructor', () {

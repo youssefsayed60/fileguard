@@ -21,10 +21,10 @@ void main() {
 
       expect(report.isValid, isFalse);
       expect(report.status, ValidationStatus.failed);
-      expect(report.findings.length, 3);
+      expect(report.findings.length, 4);
       expect(
         report.findings.map((f) => f.ruleId).toList(),
-        ['file_size', 'extension', 'mime_type'],
+        ['file_size', 'extension', 'mime_type', 'signature'],
       );
       expect(
         report.failures.map((f) => f.code).toList(),
@@ -32,6 +32,7 @@ void main() {
           FileGuardErrorCode.fileSizeExceeded,
           FileGuardErrorCode.extensionNotAllowed,
           FileGuardErrorCode.mimeTypeNotAllowed,
+          FileGuardErrorCode.signatureMismatch,
         ],
       );
     });
@@ -175,7 +176,7 @@ void main() {
       expect(registry.contains(MimeTypeRule.defaultId), isTrue);
 
       expect(
-        () => registry.register(const FileSizeRule()),
+        () => registry.register(FileSizeRule()),
         throwsStateError,
       );
 

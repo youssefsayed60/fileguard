@@ -43,6 +43,15 @@ void main() {
       expect(empty, isEmpty);
     });
 
+    test('openRead returns copies that cannot mutate stored bytes', () async {
+      final input = FileInput.fromBytes([1, 2, 3, 4], name: 'copy.bin');
+      final chunk = await input.openRead().first;
+      chunk[0] = 99;
+
+      final again = await input.openRead().first;
+      expect(again[0], 1);
+    });
+
     test('openRead throws RangeError for invalid bounds', () {
       final input = FileInput.fromBytes([1, 2, 3]);
       expect(() => input.openRead(-1), throwsRangeError);

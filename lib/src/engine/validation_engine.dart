@@ -6,6 +6,7 @@ import '../core/validation_policy.dart';
 import '../core/validation_report.dart';
 import '../core/validation_status.dart';
 import '../metadata/metadata_provider.dart';
+import '../rules/file_size_rule.dart';
 import '../utils/mime_utils.dart';
 import '../utils/path_utils.dart';
 import 'execution_context.dart';
@@ -37,6 +38,7 @@ final class ValidationEngine {
       metadata = await metadataProvider.extract(
         input,
         measureSizeIfMissing: needsSizeMeasurement,
+        stopAfterBytes: _stopAfterBytes(policy),
       );
     } on MetadataReadException catch (error) {
       stopwatch.stop();
@@ -79,6 +81,31 @@ final class ValidationEngine {
     );
 
     final findings = <ValidationFinding>[];
+    if (metadata.extra['sizeMismatch'] == true) {
+      findings.add(
+        ValidationFinding.failed(
+          ruleId: 'metadata',
+          code: FileGuardErrorCode.fileSizeMismatch,
+          message:
+              'Declared file size does not match the measured byte-stream size.',
+          parameters: {
+            'declaredSizeBytes': metadata.extra['declaredSizeBytes'],
+            'measuredSizeBytes': metadata.extra['measuredSizeBytes'],
+          },
+        ),
+      );
+      if (policy.stopOnFirstFailure) {
+        stopwatch.stop();
+        final outcome = _aggregateOutcome(findings, policy);
+        return ValidationReport(
+          status: outcome.status,
+          isValid: outcome.isValid,
+          metadata: metadata,
+          findings: findings,
+          elapsed: stopwatch.elapsed,
+        );
+      }
+    }
     for (final rule in policy.rules) {
       late final ValidationFinding finding;
       try {
@@ -109,6 +136,19 @@ final class ValidationEngine {
       findings: findings,
       elapsed: stopwatch.elapsed,
     );
+  }
+
+  static int? _stopAfterBytes(ValidationPolicy policy) {
+    int? limit = policy.maxSizeBytes;
+    for (final rule in policy.rules) {
+      if (rule is FileSizeRule) {
+        final ruleMax = rule.maxBytes ?? policy.maxSizeBytes;
+        if (ruleMax != null && (limit == null || ruleMax < limit)) {
+          limit = ruleMax;
+        }
+      }
+    }
+    return limit;
   }
 
   static FileMetadata _fallbackMetadata(FileInput input) {

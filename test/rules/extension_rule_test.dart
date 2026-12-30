@@ -60,6 +60,54 @@ void main() {
       expect(report.isValid, isTrue);
     });
 
+    test('rejects dangerous inner extensions such as invoice.exe.pdf',
+        () async {
+      final policy = ValidationPolicy(
+        allowedExtensions: {'pdf'},
+        rules: const [ExtensionRule()],
+      );
+
+      final report = await FileGuard.validate(
+        input: const FileInput.metadataOnly(name: 'invoice.exe.pdf'),
+        policy: policy,
+      );
+      expect(report.isValid, isFalse);
+      expect(
+        report.findings.single.code,
+        FileGuardErrorCode.extensionNotAllowed,
+      );
+      expect(
+        report.findings.single.parameters['dangerousInnerExtension'],
+        'exe',
+      );
+    });
+
+    test('rejects unexpected multiple extensions and allows tar.gz', () async {
+      final pdfPolicy = ValidationPolicy(
+        allowedExtensions: {'pdf'},
+        rules: const [ExtensionRule()],
+      );
+      final backup = await FileGuard.validate(
+        input: const FileInput.metadataOnly(name: 'notes.backup.pdf'),
+        policy: pdfPolicy,
+      );
+      expect(backup.isValid, isFalse);
+      expect(
+        backup.findings.single.code,
+        FileGuardErrorCode.extensionNotAllowed,
+      );
+
+      final archivePolicy = ValidationPolicy(
+        allowedExtensions: {'gz'},
+        rules: const [ExtensionRule()],
+      );
+      final archive = await FileGuard.validate(
+        input: const FileInput.metadataOnly(name: 'bundle.tar.gz'),
+        policy: archivePolicy,
+      );
+      expect(archive.isValid, isTrue);
+    });
+
     test('reports unsupported when file name is unavailable', () async {
       final policy = ValidationPolicy(
         allowedExtensions: {'pdf'},

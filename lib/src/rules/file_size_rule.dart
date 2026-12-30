@@ -21,16 +21,26 @@ final class FileSizeRule extends ValidationRule {
   ///
   /// When [minBytes] or [maxBytes] is `null`, the rule falls back to
   /// [ValidationPolicy.minSizeBytes] and [ValidationPolicy.maxSizeBytes].
-  const FileSizeRule({
+  ///
+  /// Throws [ArgumentError] if a bound is negative, or if [minBytes] exceeds
+  /// [maxBytes].
+  FileSizeRule({
     this.id = defaultId,
     this.minBytes,
     this.maxBytes,
-  })  : assert(minBytes == null || minBytes >= 0, 'minBytes must be >= 0'),
-        assert(maxBytes == null || maxBytes >= 0, 'maxBytes must be >= 0'),
-        assert(
-          minBytes == null || maxBytes == null || minBytes <= maxBytes,
-          'minBytes cannot exceed maxBytes',
-        );
+  }) {
+    if (minBytes != null && minBytes! < 0) {
+      throw ArgumentError.value(minBytes, 'minBytes', 'Must be non-negative.');
+    }
+    if (maxBytes != null && maxBytes! < 0) {
+      throw ArgumentError.value(maxBytes, 'maxBytes', 'Must be non-negative.');
+    }
+    if (minBytes != null && maxBytes != null && minBytes! > maxBytes!) {
+      throw ArgumentError(
+        'minBytes ($minBytes) cannot exceed maxBytes ($maxBytes).',
+      );
+    }
+  }
 
   @override
   bool get requiresSize => true;

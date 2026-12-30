@@ -30,4 +30,5 @@ export 'src/rules/custom_rule.dart'
 export 'src/rules/extension_rule.dart' show ExtensionRule;
 export 'src/rules/file_size_rule.dart' show FileSizeRule;
 export 'src/rules/mime_type_rule.dart' show MimeTypeRule;
+export 'src/rules/signature_rule.dart' show SignatureRule;
 export 'src/rules/validation_rule.dart' show ValidationRule;
